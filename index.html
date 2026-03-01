@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Tech Radar — KEC International</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; padding: 28px 32px 24px; }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+        .header-badge { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #94a3b8; }
+
+        /* Summary stats */
+        .summary { display: flex; gap: 12px; flex-wrap: wrap; }
+        .summary-item { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px 18px; min-width: 120px; cursor: pointer; transition: all 0.2s; }
+        .summary-item:hover, .summary-item.active { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+        .summary-item .num { font-size: 26px; font-weight: 800; }
+        .summary-item .lbl { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .summary-item.cat-all .num { color: #fff; }
+        .summary-item.cat-mechanization .num { color: #f59e0b; }
+        .summary-item.cat-digital .num { color: #3b82f6; }
+        .summary-item.cat-ai .num { color: #a855f7; }
+        .summary-item.cat-sustainability .num { color: #22c55e; }
+
+        /* Controls */
+        .controls { max-width: 1400px; margin: 20px auto 0; padding: 0 24px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .search { flex: 1; min-width: 200px; padding: 10px 14px 10px 38px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cline x1='11' y1='11' x2='14' y2='14'/%3E%3C/svg%3E") 12px center no-repeat; }
+        .search:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .sort-btn { padding: 10px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+        .sort-btn:hover { border-color: #3b82f6; color: #3b82f6; }
+        .sort-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+        .complexity-filters { display: flex; gap: 6px; }
+        .cx-btn { padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 20px; font-size: 12px; font-family: inherit; background: #fff; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+        .cx-btn:hover { border-color: #6b7280; }
+        .cx-btn.active { background: #1a1a2e; color: #fff; border-color: #1a1a2e; }
+
+        /* Grid */
+        .grid { max-width: 1400px; margin: 16px auto 32px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+
+        /* Cards */
+        .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: all 0.2s; cursor: pointer; border: 1px solid #e5e7eb; position: relative; }
+        .card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        .card-stripe { height: 4px; }
+        .card-stripe.mechanization { background: #f59e0b; }
+        .card-stripe.digital { background: #3b82f6; }
+        .card-stripe.ai { background: #a855f7; }
+        .card-stripe.sustainability { background: #22c55e; }
+        .card-body { padding: 18px 20px 14px; }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .card-title { font-size: 15px; font-weight: 700; line-height: 1.35; flex: 1; }
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        .badge.mechanization { background: #fef3c7; color: #b45309; }
+        .badge.digital { background: #dbeafe; color: #1d4ed8; }
+        .badge.ai { background: #f3e8ff; color: #7c3aed; }
+        .badge.sustainability { background: #dcfce7; color: #15803d; }
+        .card-desc { font-size: 13px; color: #64748b; margin-bottom: 12px; line-height: 1.5; }
+        .card-kec { position: absolute; top: 14px; right: 14px; }
+        .kec-tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+        .kec-tag.High { background: #fee2e2; color: #dc2626; }
+        .kec-tag.Medium { background: #fef9c3; color: #a16207; }
+        .kec-tag.Low { background: #f1f5f9; color: #94a3b8; }
+
+        /* Card metrics */
+        .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .metric { background: #f8fafc; border-radius: 8px; padding: 10px 12px; }
+        .metric-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+        .metric-value { font-size: 13px; font-weight: 600; color: #1e293b; }
+        .metric-value.roi { color: #16a34a; }
+
+        /* Tags */
+        .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+        .tag { font-size: 11px; background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 4px; }
+
+        /* Expandable details */
+        .card-details { display: none; padding: 0 20px 16px; border-top: 1px solid #f1f5f9; }
+        .card.expanded .card-details { display: block; padding-top: 14px; }
+        .detail-section { margin-bottom: 12px; }
+        .detail-section h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 6px; }
+        .detail-list { list-style: none; }
+        .detail-list li { font-size: 13px; color: #334155; padding: 3px 0; padding-left: 16px; position: relative; }
+        .detail-list li::before { content: ''; position: absolute; left: 0; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; }
+        .company-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+        .company-tag { font-size: 11px; background: #eff6ff; color: #2563eb; padding: 3px 8px; border-radius: 4px; font-weight: 500; }
+        .expand-hint { font-size: 11px; color: #94a3b8; text-align: center; padding: 6px 0 2px; }
+
+        /* Complexity badge */
+        .cx-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+        .cx-badge.Low { background: #dcfce7; color: #15803d; }
+        .cx-badge.Medium { background: #fef9c3; color: #a16207; }
+        .cx-badge.High { background: #fee2e2; color: #dc2626; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .header { padding: 20px 16px 16px; }
+            .controls { padding: 0 16px; }
+            .grid { padding: 0 16px; }
+            .summary { gap: 8px; }
+            .summary-item { min-width: 90px; padding: 10px 14px; }
+            .summary-item .num { font-size: 22px; }
+            .metrics { grid-template-columns: 1fr; }
+        }
+
+        /* Animations */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .card { animation: fadeUp 0.3s ease both; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div>
+                <h1>Construction Tech Radar</h1>
+                <p>KEC International — Strategy & Transformation | 25 Actionable Use Cases</p>
+            </div>
+            <div class="header-badge">March 2026</div>
+        </div>
+        <div class="summary" id="summary"></div>
+    </header>
+
+    <div class="controls">
+        <input type="text" class="search" id="search" placeholder="Search use cases, companies, suppliers...">
+        <div class="complexity-filters" id="cx-filters">
+            <button class="cx-btn active" data-cx="all">All</button>
+            <button class="cx-btn" data-cx="Low">Low Complexity</button>
+            <button class="cx-btn" data-cx="Medium">Medium</button>
+            <button class="cx-btn" data-cx="High">High</button>
+        </div>
+        <button class="sort-btn" id="sort-roi" onclick="toggleSort('roi')">Sort: ROI</button>
+        <button class="sort-btn" id="sort-kec" onclick="toggleSort('kec')">Sort: KEC Relevance</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <script>
+    let DATA = [];
+    let state = { category: 'all', complexity: 'all', search: '', sort: null };
+
+    const KEC_ORDER = { 'High': 0, 'Medium': 1, 'Low': 2 };
+    const roiNum = s => { const m = s.match(/(\d+)/); return m ? parseInt(m[1]) : 0; };
+
+    async function init() {
+        const res = await fetch('data.json');
+        DATA = await res.json();
+        renderSummary();
+        renderCards();
+        bindEvents();
+    }
+
+    function renderSummary() {
+        const counts = { all: DATA.length, Mechanization: 0, Digital: 0, AI: 0, Sustainability: 0 };
+        DATA.forEach(d => counts[d.category] = (counts[d.category] || 0) + 1);
+        const items = [
+            { key: 'all', label: 'Total', icon: '' },
+            { key: 'Mechanization', label: 'Mechanization', icon: '' },
+            { key: 'Digital', label: 'Digital', icon: '' },
+            { key: 'AI', label: 'AI', icon: '' },
+            { key: 'Sustainability', label: 'Sustainability', icon: '' }
+        ];
+        document.getElementById('summary').innerHTML = items.map(i =>
+            `<div class="summary-item cat-${i.key.toLowerCase()} ${state.category === i.key ? 'active' : ''}" data-cat="${i.key}">
+                <div class="num">${counts[i.key] || 0}</div>
+                <div class="lbl">${i.label}</div>
+            </div>`
+        ).join('');
+    }
+
+    function filtered() {
+        let d = [...DATA];
+        if (state.category !== 'all') d = d.filter(i => i.category === state.category);
+        if (state.complexity !== 'all') d = d.filter(i => i.complexity === state.complexity);
+        if (state.search) {
+            const q = state.search.toLowerCase();
+            d = d.filter(i =>
+                i.name.toLowerCase().includes(q) ||
+                i.description.toLowerCase().includes(q) ||
+                i.implementedBy.some(c => c.toLowerCase().includes(q)) ||
+                i.suppliers.some(s => s.toLowerCase().includes(q))
+            );
+        }
+        if (state.sort === 'roi') d.sort((a, b) => roiNum(b.roi) - roiNum(a.roi));
+        if (state.sort === 'kec') d.sort((a, b) => KEC_ORDER[a.kecRelevance] - KEC_ORDER[b.kecRelevance]);
+        return d;
+    }
+
+    function renderCards() {
+        const items = filtered();
+        document.getElementById('grid').innerHTML = items.map((d, i) =>
+            `<div class="card" style="animation-delay:${i * 40}ms" onclick="this.classList.toggle('expanded')">
+                <div class="card-stripe ${d.category.toLowerCase()}"></div>
+                <div class="card-body">
+                    <div class="card-top">
+                        <div class="card-title">${d.name}</div>
+                        <span class="badge ${d.category.toLowerCase()}">${d.category}</span>
+                    </div>
+                    <div class="card-desc">${d.description}</div>
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-label">Cost Range</div>
+                            <div class="metric-value">${d.costRange}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Timeline</div>
+                            <div class="metric-value">${d.timeline}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">ROI</div>
+                            <div class="metric-value roi">${d.roi}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Complexity</div>
+                            <div class="metric-value"><span class="cx-badge ${d.complexity}">${d.complexity}</span></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div class="tags">${d.benefits.slice(0, 2).map(b => `<span class="tag">${b}</span>`).join('')}</div>
+                        <span class="kec-tag ${d.kecRelevance}">KEC: ${d.kecRelevance}</span>
+                    </div>
+                    <div class="expand-hint">Click to expand details</div>
+                </div>
+                <div class="card-details">
+                    <div class="detail-section">
+                        <h4>All Benefits</h4>
+                        <ul class="detail-list">${d.benefits.map(b => `<li>${b}</li>`).join('')}</ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Implemented By</h4>
+                        <div class="company-tags">${d.implementedBy.map(c => `<span class="company-tag">${c}</span>`).join('')}</div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Suppliers / Service Providers</h4>
+                        <div class="company-tags">${d.suppliers.map(s => `<span class="company-tag">${s}</span>`).join('')}</div>
+                    </div>
+                </div>
+            </div>`
+        ).join('');
+    }
+
+    function toggleSort(type) {
+        state.sort = state.sort === type ? null : type;
+        document.getElementById('sort-roi').classList.toggle('active', state.sort === 'roi');
+        document.getElementById('sort-kec').classList.toggle('active', state.sort === 'kec');
+        renderCards();
+    }
+
+    function bindEvents() {
+        document.getElementById('summary').addEventListener('click', e => {
+            const item = e.target.closest('.summary-item');
+            if (!item) return;
+            state.category = item.dataset.cat;
+            renderSummary();
+            renderCards();
+        });
+        document.getElementById('search').addEventListener('input', e => {
+            state.search = e.target.value;
+            renderCards();
+        });
+        document.getElementById('cx-filters').addEventListener('click', e => {
+            const btn = e.target.closest('.cx-btn');
+            if (!btn) return;
+            state.complexity = btn.dataset.cx;
+            document.querySelectorAll('.cx-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderCards();
+        });
+    }
+
+    init();
+    </script>
+</body>
+</html>
